@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTNH Browser Feasibility Probe</title>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    pre { background: #171717; color: #d8ffd8; padding: 1rem; min-height: 8rem; white-space: pre-wrap; }
+    button { padding: .7rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>GTNH browser feasibility probe</h1>
+  <p>Checks browser graphics support and whether the Java runtime starts.</p>
+  <button id="run">Run checks</button>
+  <pre id="log">Ready.</pre>
+
+  <script>
+    const log = document.querySelector("#log");
+    const button = document.querySelector("#run");
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      log.textContent = "Checking browser graphics…\n";
+
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+        log.textContent += gl
+          ? "WebGL available.\n"
+          : "WebGL unavailable in this browser.\n";
+
+        log.textContent += "Starting browser Java runtime…\n";
+        await cheerpjInit();
+        log.textContent += "Java runtime started.\n";
+        log.textContent +=
+          "Next milestone: test the required LWJGL graphics calls, then Forge.";
+      } catch (error) {
+        log.textContent += `Probe failed: ${error?.stack || error}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
